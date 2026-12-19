@@ -224,9 +224,10 @@ void compareAlgorithms(const std::string& filename, const std::vector<TestConfig
 
     // CSV Dosyasi Hazirligi
     std::string csvName = "comparison_results.csv";
+    std::error_code csvEc;
+    bool fileExists = fs::exists(csvName, csvEc) && !csvEc && fs::file_size(csvName, csvEc) > 0 && !csvEc;
     std::ofstream csvFile(csvName, std::ios::app);
-    bool fileExists = (csvFile.tellp() != 0);
-    if (!fileExists) {
+    if (!fileExists && csvFile.is_open()) {
         csvFile << "Algorithm,Prefetcher,TraceFile,TotalCycles,AMAT,CPI,L1_HitRate,P95_Latency,Jitter,Bandwidth" << std::endl;
     }
 
@@ -491,7 +492,7 @@ int main() {
         } 
         else if (choice == 5) { clearResults(); }
         else if (choice == 0) { std::cout << "Cikis..." << std::endl; }
-        else { std::cout << "Gecersiz secim." << std::endl; }
+        else if (choice != 1 && choice != 4) { std::cout << "Gecersiz secim." << std::endl; }
     } while (choice != 0);
     return 0;
 }

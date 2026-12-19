@@ -254,7 +254,11 @@ public:
     CacheLevel(std::string n, std::uint64_t s, int b, int a, int lat)
         : name(n), size(s), blockSize(b), associativity(a), latency(lat) {
 
-        if (blockSize == 0 || associativity == 0) std::exit(1);
+        if (blockSize <= 0 || associativity <= 0 ||
+            !isPowerOfTwo(static_cast<std::uint64_t>(blockSize)) ||
+            !isPowerOfTwo(static_cast<std::uint64_t>(associativity))) {
+            std::exit(1);
+        }
         numSets = size / (static_cast<std::uint64_t>(blockSize) * associativity);
         if (!isPowerOfTwo(numSets)) std::exit(1);
 
@@ -719,9 +723,10 @@ public:
         std::cout << std::setw(24) << std::left << std::fixed << std::setprecision(2) << s.cpi << "|";
         setColor(COLOR_DEFAULT); std::cout << std::endl;
 
-        std::cout << " |  Ortalama Gecikme (AMAT) |  " << s.amat << " cycles" << std::string(17 - std::to_string((int)s.amat).length(), ' ') << "|" << std::endl;
-        std::cout << " |  En Kotu %5 (P95)        |  " << s.p95_latency << " cycles" << std::string(17 - std::to_string((int)s.p95_latency).length(), ' ') << "|" << std::endl;
-        std::cout << " |  RAM Bandwidth (3GHz)    |  " << s.bandwidth << " GB/s " << std::string((s.bandwidth >= 10 ? 11 : 12) - std::to_string((int)s.bandwidth).length(), ' ') << "|"<< std::endl;
+        auto padSpaces = [](int count) { return std::string(count > 0 ? static_cast<std::size_t>(count) : 0, ' '); };
+        std::cout << " |  Ortalama Gecikme (AMAT) |  " << s.amat << " cycles" << padSpaces(17 - static_cast<int>(std::to_string((int)s.amat).length())) << "|" << std::endl;
+        std::cout << " |  En Kotu %5 (P95)        |  " << s.p95_latency << " cycles" << padSpaces(17 - static_cast<int>(std::to_string((int)s.p95_latency).length())) << "|" << std::endl;
+        std::cout << " |  RAM Bandwidth (3GHz)    |  " << s.bandwidth << " GB/s " << padSpaces((s.bandwidth >= 10 ? 11 : 12) - static_cast<int>(std::to_string((int)s.bandwidth).length())) << "|"<< std::endl;
         
         if (s.drops > 15) {
             setColor(COLOR_YELLOW);
